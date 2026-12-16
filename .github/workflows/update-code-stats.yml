@@ -1,0 +1,147 @@
+name: Update Automated Code Stats
+
+on:
+  schedule:
+    # Weekly on Sunday at 00:17 UTC (offset from :00 runner rush)
+    - cron: "17 0 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: code-stats-update
+  cancel-in-progress: false
+
+jobs:
+  update-code-stats:
+    runs-on: ubuntu-latest
+    env:
+      # Non-code data/config/doc formats excluded from lines-of-code total
+      IGNORE_LANGS: "JSON,Markdown,SVG,XML,YAML,TOML,CSV,Text,Properties,INI,DOS Batch"
+      EXCLUDE_DIRS: ".git,node_modules,.next,dist,build,coverage,.terraform,out,storybook-static,.venv,venv,__pycache__,vendor,playwright-report,test-results"
+      BADGE_URL: "https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${{ github.repository }}/main/output/loc-badge.json&style=flat-square"
+
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run code stats script unit tests
+        shell: bash
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install cloc and jq
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cloc jq
+
+      - name: Discover owned non-fork repositories
+        id: discover
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Missing GH_PAT repository secret. Add a read-only fine-grained PAT (Contents: Read-only) under Settings -> Secrets and variables -> Actions." >&2
+            exit 1
+          fi
+
+          if ! gh api --paginate --slurp 'user/repos?affiliation=owner&per_page=100' > "$RUNNER_TEMP/pat-repos.json" 2>/dev/null; then
+            echo "::error::Could not list repositories. Check GH_PAT permissions (Contents: Read-only, Metadata: Read-only)." >&2
+            exit 1
+          fi
+
+          jq -e 'type == "array" and all(.[]; type == "array")' "$RUNNER_TEMP/pat-repos.json" > /dev/null
+
+          if ! jq -e 'any(.[][]; .private == true and .fork == false and .archived == false)' "$RUNNER_TEMP/pat-repos.json" > /dev/null; then
+            echo "::warning::No active private non-fork repositories were returned. Verify GH_PAT repository access covers your private repos."
+          fi
+
+          jq -r '.[][] | select(.fork == false and .archived == false) | .full_name' \
+            "$RUNNER_TEMP/pat-repos.json" > "$RUNNER_TEMP/source-repos.txt"
+
+          repo_count=$(wc -l < "$RUNNER_TEMP/source-repos.txt" | tr -d ' ')
+          echo "Discovered ${repo_count} active non-fork repositories (names omitted from logs)."
+          echo "repo_count=${repo_count}" >> "$GITHUB_OUTPUT"
+
+      - name: Shallow-clone default branches
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git --hostname github.com --force
+
+          mapfile -t repos < "$RUNNER_TEMP/source-repos.txt"
+          clone_root="$RUNNER_TEMP/code-repos"
+          mkdir -p "$clone_root"
+
+          for index in "${!repos[@]}"; do
+            repo="${repos[$index]}"
+            if ! git clone --quiet --depth 1 --single-branch \
+              "https://github.com/${repo}.git" "${clone_root}/${index}" > /dev/null 2>&1; then
+              echo "::error::Failed to clone repository index ${index}. Verify GH_PAT has Contents: Read-only access." >&2
+              exit 1
+            fi
+          done
+
+      - name: Count lines of code with cloc
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+
+          if [[ -s "$RUNNER_TEMP/source-repos.txt" ]]; then
+            if ! cloc "$RUNNER_TEMP/code-repos" \
+              --json \
+              --report-file="$RUNNER_TEMP/cloc-raw.json" \
+              --exclude-dir="$EXCLUDE_DIRS" \
+              --not-match-f='(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.(js|css)$)' \
+              --exclude-lang="$IGNORE_LANGS" > /dev/null 2>&1; then
+              echo "::error::cloc failed to count lines of code." >&2
+              exit 1
+            fi
+          fi
+
+          if [[ -s "$RUNNER_TEMP/cloc-raw.json" ]]; then
+            # Strip cloc header so no runner paths or CLI metadata are committed
+            jq 'del(.header)' "$RUNNER_TEMP/cloc-raw.json" > output/cloc-summary.json
+          else
+            jq -n '{SUM: {code: 0}}' > output/cloc-summary.json
+          fi
+
+          # Remove cloned private source trees immediately after aggregation
+          rm -rf "$RUNNER_TEMP/code-repos" "$RUNNER_TEMP/pat-repos.json" "$RUNNER_TEMP/source-repos.txt" "$RUNNER_TEMP/cloc-raw.json"
+
+      - name: Update README table and Shields.io badge JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/update_code_stats.py \
+            --cloc-json output/cloc-summary.json \
+            --readme README.md \
+            --badge-json output/loc-badge.json \
+            --repo-count "${{ steps.discover.outputs.repo_count }}" \
+            --badge-url "$BADGE_URL"
+
+      - name: Commit and push updated stats
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add README.md output/loc-badge.json output/cloc-summary.json
+          if git diff --cached --quiet; then
+            echo "Code stats unchanged; nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(stats): update automated lines-of-code badge and breakdown"
+          gh auth setup-git --hostname github.com --force
+          git push origin "HEAD:${GITHUB_REF}"
