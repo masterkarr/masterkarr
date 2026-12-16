@@ -25,6 +25,14 @@ I founded Composite Logic to provide high-tech architectural consulting. It serv
 I maintain a reference repository demonstrating production-grade patterns, focusing on the "Day 2" operations that managers care about: maintainability, cost-control, and security governance.
 [Link to Repository - *Coming Soon*]
 
+### Codebase Footprint
+
+<!-- CODE STATS START -->
+![Lines of Code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/masterkarr/masterkarr/main/output/loc-badge.json&style=flat-square)
+
+*Automated weekly `cloc` breakdown across owned public & private repositories — run **Actions → Update Automated Code Stats** after adding the `GH_PAT` secret to populate.*
+<!-- CODE STATS END -->
+
 ### Personal
 
 Based in **Sandy, Utah**, I balance my technical work with landscape photography. I have found that the patience required to capture the perfect light mirrors the discipline needed to lead teams and build enduring software.
