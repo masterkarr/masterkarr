@@ -1,0 +1,126 @@
+name: Reusable Repository Code Stats
+
+on:
+  workflow_call:
+    inputs:
+      accent_color:
+        description: "Brand hex color (#RRGGBB) for the right pill of the local SVG LOC badge"
+        required: false
+        type: string
+        default: "#38bdf8"
+      label:
+        description: "Badge left-side label"
+        required: false
+        type: string
+        default: "Lines of Code"
+      badge_path:
+        description: "Repository-relative output path for the private-safe SVG badge"
+        required: false
+        type: string
+        default: ".github/badges/loc-badge.svg"
+      readme_path:
+        description: "Repository-relative README path containing CODE STATS markers"
+        required: false
+        type: string
+        default: "README.md"
+      max_languages:
+        description: "Maximum individual language rows before rolling overflow into Others"
+        required: false
+        type: number
+        default: 8
+
+permissions:
+  contents: write
+
+jobs:
+  update-repo-stats:
+    runs-on: ubuntu-latest
+    env:
+      IGNORE_LANGS: "JSON,Markdown,SVG,XML,YAML,TOML,CSV,Text,Properties,INI,DOS Batch"
+      EXCLUDE_DIRS: ".git,node_modules,.next,dist,build,coverage,.terraform,out,storybook-static,.venv,venv,__pycache__,vendor,playwright-report,test-results"
+
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch shared code stats tooling from public masterkarr/masterkarr
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --filter=blob:none --sparse \
+            --branch main https://github.com/masterkarr/masterkarr.git \
+            "$RUNNER_TEMP/stats-tooling"
+          git -C "$RUNNER_TEMP/stats-tooling" sparse-checkout set scripts tests
+
+      - name: Run shared code stats unit tests
+        shell: bash
+        run: python3 -m unittest discover -s "$RUNNER_TEMP/stats-tooling/tests" -v
+
+      - name: Install cloc and jq
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cloc jq
+
+      - name: Count lines of code in repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! cloc . \
+            --json \
+            --report-file="$RUNNER_TEMP/cloc-raw.json" \
+            --exclude-dir="$EXCLUDE_DIRS" \
+            --not-match-f='(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.(js|css)$)' \
+            --exclude-lang="$IGNORE_LANGS" > /dev/null 2>&1; then
+            echo "::error::cloc failed to count lines of code." >&2
+            exit 1
+          fi
+
+          if [[ -s "$RUNNER_TEMP/cloc-raw.json" ]]; then
+            jq 'del(.header)' "$RUNNER_TEMP/cloc-raw.json" > "$RUNNER_TEMP/cloc-summary.json"
+          else
+            jq -n '{SUM: {code: 0}}' > "$RUNNER_TEMP/cloc-summary.json"
+          fi
+
+      - name: Update local SVG badge and README language table
+        env:
+          INPUT_ACCENT_COLOR: ${{ inputs.accent_color }}
+          INPUT_LABEL: ${{ inputs.label }}
+          INPUT_BADGE_PATH: ${{ inputs.badge_path }}
+          INPUT_README_PATH: ${{ inputs.readme_path }}
+          INPUT_MAX_LANGUAGES: ${{ inputs.max_languages }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/stats-tooling/scripts/update_code_stats.py" \
+            --mode repo \
+            --cloc-json "$RUNNER_TEMP/cloc-summary.json" \
+            --svg-badge "$INPUT_BADGE_PATH" \
+            --readme "$INPUT_README_PATH" \
+            --accent-color "$INPUT_ACCENT_COLOR" \
+            --label "$INPUT_LABEL" \
+            --max-languages "$INPUT_MAX_LANGUAGES"
+
+          rm -rf "$RUNNER_TEMP/stats-tooling" "$RUNNER_TEMP/cloc-raw.json" "$RUNNER_TEMP/cloc-summary.json"
+
+      - name: Commit and push updated badge and README
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_BADGE_PATH: ${{ inputs.badge_path }}
+          INPUT_README_PATH: ${{ inputs.readme_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add "$INPUT_BADGE_PATH" "$INPUT_README_PATH"
+          if git diff --cached --quiet; then
+            echo "Repository code stats unchanged; nothing to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(stats): update repository lines-of-code badge and breakdown [skip ci]"
+          gh auth setup-git --hostname github.com --force
+          git push origin "HEAD:${GITHUB_REF}"

@@ -217,5 +217,133 @@ class RenderAndInjectTests(unittest.TestCase):
             self.assertIn("| Terraform (HCL) | `██░░░░░░░░░░` 20.0% | 3,000 |", updated_readme)
 
 
+class RepoSvgBadgeAndModeTests(unittest.TestCase):
+    def test_validate_hex_color_normalizes_and_rejects_invalid_values(self) -> None:
+        self.assertEqual(stats.validate_hex_color("#38BDF8"), "#38bdf8")
+        self.assertEqual(stats.validate_hex_color("e5a96d"), "#e5a96d")
+
+        for bad in ("#fff", "red", "#12345g", "javascript:alert(1)"):
+            with self.assertRaises(ValueError):
+                stats.validate_hex_color(bad)
+
+    def test_pick_contrast_text_color_selects_wcag_aaa_ink_for_brand_accents(self) -> None:
+        # Bright Studio accents (Sky Blue, Gallery Gold, Emerald) require dark obsidian ink
+        self.assertEqual(stats.pick_contrast_text_color("#38bdf8"), "#090d16")
+        self.assertEqual(stats.pick_contrast_text_color("#e5a96d"), "#090d16")
+        self.assertEqual(stats.pick_contrast_text_color("#10b981"), "#090d16")
+        # Deep dark accents require white ink
+        self.assertEqual(stats.pick_contrast_text_color("#1e3a8a"), "#ffffff")
+
+    def test_render_svg_badge_produces_valid_xml_with_escaped_text_and_brand_color(self) -> None:
+        import xml.etree.ElementTree as ET
+
+        svg = stats.render_svg_badge(
+            label="Lines & Code",
+            message="62,410",
+            accent_color="#e5a96d",
+        )
+
+        root = ET.fromstring(svg)
+        self.assertTrue(root.tag.endswith("svg"))
+        self.assertEqual(root.attrib["role"], "img")
+        self.assertEqual(root.attrib["aria-label"], "Lines & Code: 62,410")
+        self.assertIn("#e5a96d", svg)
+        self.assertIn("#090d16", svg)
+        self.assertIn("62,410", svg)
+        self.assertIn("Lines &amp; Code", svg)
+
+    def test_render_repo_markdown_section_renders_compact_single_repo_table(self) -> None:
+        summary = stats.parse_cloc_report(
+            {
+                "TypeScript": {"code": 48000},
+                "HCL": {"code": 2000},
+                "SUM": {"code": 50000},
+            },
+            repo_count=1,
+        )
+
+        rendered = stats.render_repo_markdown_section(
+            summary=summary,
+            updated_date="2026-12-16",
+        )
+
+        self.assertNotIn("img.shields.io", rendered)
+        self.assertIn("default branch", rendered)
+        self.assertIn("| TypeScript | `████████████` 96.0% | 48,000 |", rendered)
+        self.assertIn("| Terraform (HCL) | `█░░░░░░░░░░░` 4.0% | 2,000 |", rendered)
+        self.assertIn("| **Total** | **100%** | **50,000** |", rendered)
+
+    def test_cli_repo_mode_writes_local_svg_badge_and_updates_readme_table(self) -> None:
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cloc_file = root / "cloc.json"
+            readme_file = root / "README.md"
+            svg_file = root / ".github" / "badges" / "loc-badge.svg"
+
+            cloc_file.write_text(
+                json.dumps(
+                    {
+                        "TypeScript": {"code": 40000},
+                        "HCL": {"code": 10000},
+                        "SUM": {"code": 50000},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            readme_file.write_text(
+                "# Fine Art\n\n![Lines of Code](.github/badges/loc-badge.svg)\n\n"
+                "<!-- CODE STATS START -->\nold\n<!-- CODE STATS END -->\n",
+                encoding="utf-8",
+            )
+
+            exit_code = stats.main(
+                [
+                    "--mode",
+                    "repo",
+                    "--cloc-json",
+                    str(cloc_file),
+                    "--readme",
+                    str(readme_file),
+                    "--svg-badge",
+                    str(svg_file),
+                    "--accent-color",
+                    "#e5a96d",
+                    "--updated-date",
+                    "2026-12-16",
+                ]
+            )
+
+            self.assertEqual(exit_code, 0)
+            svg_text = svg_file.read_text(encoding="utf-8")
+            ET.fromstring(svg_text)
+            self.assertIn("50,000", svg_text)
+            self.assertIn("#e5a96d", svg_text)
+            updated_readme = readme_file.read_text(encoding="utf-8")
+            self.assertIn("| TypeScript | `██████████░░` 80.0% | 40,000 |", updated_readme)
+            self.assertIn("| Terraform (HCL) | `██░░░░░░░░░░` 20.0% | 10,000 |", updated_readme)
+
+    def test_cli_repo_mode_supports_seed_message_without_cloc_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            svg_file = Path(tmp) / "loc-badge.svg"
+            exit_code = stats.main(
+                [
+                    "--mode",
+                    "repo",
+                    "--svg-badge",
+                    str(svg_file),
+                    "--accent-color",
+                    "#10b981",
+                    "--seed-message",
+                    "pending first scan",
+                ]
+            )
+            self.assertEqual(exit_code, 0)
+            svg_text = svg_file.read_text(encoding="utf-8")
+            self.assertIn("pending first scan", svg_text)
+            self.assertIn("#10b981", svg_text)
+
+
 if __name__ == "__main__":
     unittest.main()
