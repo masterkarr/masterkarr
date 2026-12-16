@@ -30,7 +30,17 @@ I maintain a reference repository demonstrating production-grade patterns, focus
 <!-- CODE STATS START -->
 ![Lines of Code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/masterkarr/masterkarr/main/output/loc-badge.json&style=flat-square)
 
-*Automated weekly `cloc` breakdown across owned public & private repositories — run **Actions → Update Automated Code Stats** after adding the `GH_PAT` secret to populate.*
+Automated weekly `cloc` scan across **9** public & private repositories · Last updated `2026-12-16`
+
+| Language | Share | Lines of Code |
+| :--- | :--- | ---: |
+| TypeScript | `████████████` 96.8% | 148,878 |
+| Terraform (HCL) | `█░░░░░░░░░░░` 1.8% | 2,823 |
+| JavaScript | `█░░░░░░░░░░░` 0.6% | 929 |
+| CSS | `█░░░░░░░░░░░` 0.6% | 849 |
+| Python | `█░░░░░░░░░░░` 0.2% | 352 |
+| HTML | `█░░░░░░░░░░░` 0.0% | 19 |
+| **Total** | **100%** | **153,850** |
 <!-- CODE STATS END -->
 
 ### Personal
