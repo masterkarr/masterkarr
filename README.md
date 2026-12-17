@@ -12,18 +12,18 @@ This dual background allows me to operate effectively at the intersection of cod
 My approach to engineering is heavily influenced by my management background. I prioritize **predictability** and **leverage** over complexity.
 
 * **Technical Strategy:** Designing event-driven architectures (AWS EventBridge, Lambda, SQS) that solve actual business problems rather than chasing trends.
-* **Engineering Leadership:** utilizing my management experience to mentor teams, drive consensus on architectural decisions, and translate technical constraints for executive stakeholders.
-* **Operational Rigor:** Championing Infrastructure as Code (CDK) and observability not just for stability, but to provide clear metrics on system health and ROI.
+* **Engineering Leadership:** Utilizing my management experience to mentor teams, drive consensus on architectural decisions, and translate technical constraints for executive stakeholders.
+* **Operational Rigor:** Championing Infrastructure as Code (Terraform, AWS CDK) and observability not just for stability, but to provide clear metrics on system health and ROI.
 
 ### Projects & Ventures
 
-**Composite Logic**
-I founded Composite Logic to provide high-tech architectural consulting. It serves as a vehicle to apply enterprise-grade management principles to cloud-native system design.
-[compositelogic.com](http://compositelogic.com)
+**Composite Logic LLC (Sandy, Utah)**
+Independent software studio and principal architecture practice building resilient serverless AWS & Cloudflare platforms, deterministic AI automation workflows, and an original fine-art landscape print storefront—engineered to run at <$1/mo idle fixed spend.
+[compositelogic.com](https://www.compositelogic.com) · [Architecture](https://www.compositelogic.com/architecture) · [Labs](https://www.compositelogic.com/labs) · [Fine-Art Storefront](https://fineart.compositelogic.com)
 
-**Reference Architecture: Event-Driven Systems**
-I maintain a reference repository demonstrating production-grade patterns, focusing on the "Day 2" operations that managers care about: maintainability, cost-control, and security governance.
-[Link to Repository - *Coming Soon*]
+**Composite Logic OS — Live Reference Architecture**
+A live 3-repository serverless platform demonstrating Day 2 operational guardrails in production: Hexagonal TypeScript architecture, 13 ARM64 Lambdas, zero-Scan single-table DynamoDB, CloudFront OAC media delivery, Cloudflare Edge SSO, and an interactive Chaos Lab.
+[Launch OS Sandbox](https://www.compositelogic.com/#composite-logic-os) · [System Blueprints](https://www.compositelogic.com/architecture) · [Engineering Notes](https://www.compositelogic.com/blog)
 
 ### Codebase Footprint
 
@@ -43,12 +43,14 @@ Automated weekly `cloc` scan across **9** public & private repositories · Last 
 | **Total** | **100%** | **153,850** |
 <!-- CODE STATS END -->
 
+> **Repository scope:** The automated weekly scan above aggregates all **9** public & private repositories across my account (including experiments, profile automation, and internal utilities). **3** of those repositories power the live **Composite Logic** production ecosystem (Studio Hub, Fine-Art Commerce & Admin, and Social Publishing Control Plane).
+
 ### Personal
 
-Based in **Sandy, Utah**, I balance my technical work with landscape photography. I have found that the patience required to capture the perfect light mirrors the discipline needed to lead teams and build enduring software.
+Based in **Sandy, Utah**, I balance my technical work with [landscape photography](https://fineart.compositelogic.com). I have found that the patience required to capture the perfect light mirrors the discipline needed to lead teams and build enduring software.
 
 When not working, I am dissecting the works of Stephen King or preparing for the arrival of my second daughter.
 
 ---
 
-[LinkedIn](https://www.linkedin.com/in/josh-karr/) | [Composite Logic](http://compositelogic.com)
+[LinkedIn](https://www.linkedin.com/in/josh-karr/) | [Composite Logic](https://www.compositelogic.com) | [Fine-Art Prints](https://fineart.compositelogic.com)
