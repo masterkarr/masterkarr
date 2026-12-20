@@ -1,44 +1,32 @@
 {
   "TypeScript": {
-    "nFiles": 596,
-    "blank": 15463,
-    "comment": 13828,
-    "code": 148878
-  },
-  "HCL": {
-    "nFiles": 36,
-    "blank": 669,
-    "comment": 1108,
-    "code": 2823
-  },
-  "JavaScript": {
-    "nFiles": 14,
-    "blank": 114,
-    "comment": 123,
-    "code": 929
-  },
-  "CSS": {
-    "nFiles": 4,
-    "blank": 110,
-    "comment": 21,
-    "code": 849
+    "nFiles": 42,
+    "blank": 243,
+    "comment": 103,
+    "code": 1934
   },
   "Python": {
     "nFiles": 2,
-    "blank": 78,
-    "comment": 2,
-    "code": 352
+    "blank": 123,
+    "comment": 5,
+    "code": 617
   },
-  "HTML": {
-    "nFiles": 2,
-    "blank": 0,
-    "comment": 0,
-    "code": 19
+  "JavaScript": {
+    "nFiles": 7,
+    "blank": 67,
+    "comment": 22,
+    "code": 526
+  },
+  "CSS": {
+    "nFiles": 1,
+    "blank": 6,
+    "comment": 5,
+    "code": 31
   },
   "SUM": {
-    "blank": 16434,
-    "comment": 15082,
-    "code": 153850,
-    "nFiles": 654
+    "blank": 439,
+    "comment": 135,
+    "code": 3108,
+    "nFiles": 52
   }
 }
