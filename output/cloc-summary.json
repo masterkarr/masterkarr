@@ -1,9 +1,15 @@
 {
   "TypeScript": {
-    "nFiles": 42,
-    "blank": 243,
-    "comment": 103,
-    "code": 1934
+    "nFiles": 147,
+    "blank": 956,
+    "comment": 165,
+    "code": 11643
+  },
+  "JavaScript": {
+    "nFiles": 12,
+    "blank": 139,
+    "comment": 1014,
+    "code": 695
   },
   "Python": {
     "nFiles": 2,
@@ -11,11 +17,11 @@
     "comment": 5,
     "code": 617
   },
-  "JavaScript": {
-    "nFiles": 7,
-    "blank": 67,
-    "comment": 22,
-    "code": 526
+  "HCL": {
+    "nFiles": 13,
+    "blank": 95,
+    "comment": 2,
+    "code": 597
   },
   "CSS": {
     "nFiles": 1,
@@ -24,9 +30,9 @@
     "code": 31
   },
   "SUM": {
-    "blank": 439,
-    "comment": 135,
-    "code": 3108,
-    "nFiles": 52
+    "blank": 1319,
+    "comment": 1191,
+    "code": 13583,
+    "nFiles": 175
   }
 }
