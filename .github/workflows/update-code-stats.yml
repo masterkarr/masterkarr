@@ -20,6 +20,7 @@ jobs:
       # Non-code data/config/doc formats excluded from lines-of-code total
       IGNORE_LANGS: "JSON,Markdown,SVG,XML,YAML,TOML,CSV,Text,Properties,INI,DOS Batch"
       EXCLUDE_DIRS: ".git,node_modules,.next,dist,build,coverage,.terraform,out,storybook-static,.venv,venv,__pycache__,vendor,playwright-report,test-results"
+      ALLOWED_OWNERS: "masterkarr,composite-logic,meterhold"
       BADGE_URL: "https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${{ github.repository }}/main/output/loc-badge.json&style=flat-square"
 
     steps:
@@ -38,53 +39,93 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq cloc jq
 
-      - name: Discover owned non-fork repositories
+      - name: Discover owned and organization non-fork repositories
         id: discover
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT_COMPOSITE_LOGIC: ${{ secrets.GH_PAT_COMPOSITE_LOGIC }}
+          GH_PAT_METERHOLD: ${{ secrets.GH_PAT_METERHOLD }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::Missing GH_PAT repository secret. Add a read-only fine-grained PAT (Contents: Read-only) under Settings -> Secrets and variables -> Actions." >&2
+            echo "::error::Missing GH_PAT repository secret. Add a read-only PAT (Contents: Read-only, Metadata: Read-only) under Settings -> Secrets and variables -> Actions." >&2
             exit 1
           fi
 
-          if ! gh api --paginate --slurp 'user/repos?affiliation=owner&per_page=100' > "$RUNNER_TEMP/pat-repos.json" 2>/dev/null; then
-            echo "::error::Could not list repositories. Check GH_PAT permissions (Contents: Read-only, Metadata: Read-only)." >&2
+          : > "$RUNNER_TEMP/all-repos.ndjson"
+
+          discover_with_token() {
+            local token="$1"
+            local out_file="$2"
+            if ! GH_TOKEN="$token" gh api --paginate --slurp 'user/repos?affiliation=owner,organization_member&per_page=100' > "$out_file" 2>/dev/null; then
+              return 1
+            fi
+            jq -e 'type == "array" and all(.[]; type == "array")' "$out_file" > /dev/null
+            jq -c '.[][]' "$out_file" >> "$RUNNER_TEMP/all-repos.ndjson"
+          }
+
+          if ! discover_with_token "$GH_TOKEN" "$RUNNER_TEMP/pat-repos.json"; then
+            echo "::error::Could not list repositories with GH_PAT. Check GH_PAT permissions (Contents: Read-only, Metadata: Read-only)." >&2
             exit 1
           fi
 
-          jq -e 'type == "array" and all(.[]; type == "array")' "$RUNNER_TEMP/pat-repos.json" > /dev/null
-
-          if ! jq -e 'any(.[][]; .private == true and .fork == false and .archived == false)' "$RUNNER_TEMP/pat-repos.json" > /dev/null; then
-            echo "::warning::No active private non-fork repositories were returned. Verify GH_PAT repository access covers your private repos."
+          if [[ -n "$GH_PAT_COMPOSITE_LOGIC" ]]; then
+            if ! discover_with_token "$GH_PAT_COMPOSITE_LOGIC" "$RUNNER_TEMP/pat-cl-repos.json"; then
+              echo "::error::Could not list repositories with GH_PAT_COMPOSITE_LOGIC. Check org PAT permissions." >&2
+              exit 1
+            fi
           fi
 
-          jq -r '.[][] | select(.fork == false and .archived == false) | .full_name' \
-            "$RUNNER_TEMP/pat-repos.json" > "$RUNNER_TEMP/source-repos.txt"
+          if [[ -n "$GH_PAT_METERHOLD" ]]; then
+            if ! discover_with_token "$GH_PAT_METERHOLD" "$RUNNER_TEMP/pat-mh-repos.json"; then
+              echo "::error::Could not list repositories with GH_PAT_METERHOLD. Check org PAT permissions." >&2
+              exit 1
+            fi
+          fi
+
+          jq -s --arg owners "$ALLOWED_OWNERS" '
+            ($owners | split(",")) as $allowed |
+            [ .[] | select(.fork == false and .archived == false and ((.owner.login // "") as $o | ($allowed | index($o)) != null)) ] |
+            unique_by(.full_name)
+          ' "$RUNNER_TEMP/all-repos.ndjson" > "$RUNNER_TEMP/filtered-repos.json"
+
+          if ! jq -e 'any(.[]; .private == true)' "$RUNNER_TEMP/filtered-repos.json" > /dev/null; then
+            echo "::warning::No active private non-fork repositories were returned. Verify GH_PAT (or org PATs like GH_PAT_COMPOSITE_LOGIC) covers your private repos."
+          fi
+
+          jq -r '.[].full_name' "$RUNNER_TEMP/filtered-repos.json" > "$RUNNER_TEMP/source-repos.txt"
 
           repo_count=$(wc -l < "$RUNNER_TEMP/source-repos.txt" | tr -d ' ')
-          echo "Discovered ${repo_count} active non-fork repositories (names omitted from logs)."
+          echo "Discovered ${repo_count} active non-fork repositories across allowlisted owners (names omitted from logs)."
           echo "repo_count=${repo_count}" >> "$GITHUB_OUTPUT"
 
       - name: Shallow-clone default branches
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT_COMPOSITE_LOGIC: ${{ secrets.GH_PAT_COMPOSITE_LOGIC }}
+          GH_PAT_METERHOLD: ${{ secrets.GH_PAT_METERHOLD }}
         shell: bash
         run: |
           set -euo pipefail
-          gh auth setup-git --hostname github.com --force
-
           mapfile -t repos < "$RUNNER_TEMP/source-repos.txt"
           clone_root="$RUNNER_TEMP/code-repos"
           mkdir -p "$clone_root"
 
           for index in "${!repos[@]}"; do
             repo="${repos[$index]}"
-            if ! git clone --quiet --depth 1 --single-branch \
+            owner="${repo%%/*}"
+            clone_token="$GH_TOKEN"
+            if [[ "$owner" == "composite-logic" && -n "$GH_PAT_COMPOSITE_LOGIC" ]]; then
+              clone_token="$GH_PAT_COMPOSITE_LOGIC"
+            elif [[ "$owner" == "meterhold" && -n "$GH_PAT_METERHOLD" ]]; then
+              clone_token="$GH_PAT_METERHOLD"
+            fi
+            basic_auth=$(printf 'x-access-token:%s' "$clone_token" | base64 | tr -d '\n')
+            if ! git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${basic_auth}" \
+              clone --quiet --depth 1 --single-branch \
               "https://github.com/${repo}.git" "${clone_root}/${index}" > /dev/null 2>&1; then
-              echo "::error::Failed to clone repository index ${index}. Verify GH_PAT has Contents: Read-only access." >&2
+              echo "::error::Failed to clone repository index ${index}. Verify PAT has Contents: Read-only access for that owner." >&2
               exit 1
             fi
           done
@@ -115,7 +156,7 @@ jobs:
           fi
 
           # Remove cloned private source trees immediately after aggregation
-          rm -rf "$RUNNER_TEMP/code-repos" "$RUNNER_TEMP/pat-repos.json" "$RUNNER_TEMP/source-repos.txt" "$RUNNER_TEMP/cloc-raw.json"
+          rm -rf "$RUNNER_TEMP/code-repos" "$RUNNER_TEMP/pat-repos.json" "$RUNNER_TEMP/pat-cl-repos.json" "$RUNNER_TEMP/pat-mh-repos.json" "$RUNNER_TEMP/all-repos.ndjson" "$RUNNER_TEMP/filtered-repos.json" "$RUNNER_TEMP/source-repos.txt" "$RUNNER_TEMP/cloc-raw.json"
 
       - name: Update README table and Shields.io badge JSON
         shell: bash
