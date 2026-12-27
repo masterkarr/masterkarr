@@ -30,17 +30,17 @@ A live 3-repository serverless platform demonstrating Day 2 operational guardrai
 <!-- CODE STATS START -->
 ![Lines of Code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/masterkarr/masterkarr/main/output/loc-badge.json&style=flat-square)
 
-Automated weekly `cloc` scan across **11** public & private repositories · Last updated `2026-12-21`
+Automated weekly `cloc` scan across **11** public & private repositories · Last updated `2026-12-27`
 
 | Language | Share | Lines of Code |
 | :--- | :--- | ---: |
-| TypeScript | `████████████` 96.8% | 191,912 |
-| Terraform (HCL) | `█░░░░░░░░░░░` 1.7% | 3,438 |
-| CSS | `█░░░░░░░░░░░` 0.6% | 1,154 |
-| JavaScript | `█░░░░░░░░░░░` 0.6% | 1,098 |
-| Python | `█░░░░░░░░░░░` 0.3% | 617 |
+| TypeScript | `███████████░` 91.8% | 235,435 |
+| Python | `█░░░░░░░░░░░` 5.4% | 13,756 |
+| Terraform (HCL) | `█░░░░░░░░░░░` 1.4% | 3,468 |
+| JavaScript | `█░░░░░░░░░░░` 0.9% | 2,435 |
+| CSS | `█░░░░░░░░░░░` 0.5% | 1,267 |
 | HTML | `█░░░░░░░░░░░` 0.0% | 19 |
-| **Total** | **100%** | **198,238** |
+| **Total** | **100%** | **256,380** |
 <!-- CODE STATS END -->
 
 > **Repository scope:** The automated weekly scan above aggregates all **9** public & private repositories across my account (including experiments, profile automation, and internal utilities). **3** of those repositories power the live **Composite Logic** production ecosystem (Studio Hub, Fine-Art Commerce & Admin, and Social Publishing Control Plane).
