@@ -20,8 +20,8 @@ Pre-execution integer micro-USD credit holds, automatic flagship-to-fast model t
 [GitHub Org](https://github.com/meterhold) · [Core Engine](https://github.com/meterhold/meterhold) · [Terraform Registry](https://registry.terraform.io/modules/meterhold/meterhold/aws/latest) · [Interactive Lab](https://www.compositelogic.com/meterhold)
 
 **[Composite Logic LLC](https://www.compositelogic.com) — Principal Architecture Studio (Sandy, UT)**
-Independent software studio building resilient serverless AWS & Cloudflare platforms, deterministic AI automation workflows, and an archival fine-art print storefront—engineered for `<$1/mo` idle fixed spend.
-[GitHub Org](https://github.com/composite-logic) · [compositelogic.com](https://www.compositelogic.com) · [System Blueprints](https://www.compositelogic.com/architecture) · [Fine-Art Storefront](https://fineart.compositelogic.com)
+Independent B2B software architecture studio building resilient serverless AWS & Cloudflare platforms, deterministic AI margin/shadow-mode guardrails, and Principal-led cloud modernizations—engineered for `<$1/mo` idle fixed spend.
+[GitHub Org](https://github.com/composite-logic) · [compositelogic.com](https://www.compositelogic.com) · [Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint) · [AWS Modernization](https://www.compositelogic.com/services/aws-modernization) · [System Blueprints](https://www.compositelogic.com/architecture)
 
 **[Composite Logic OS](https://www.compositelogic.com/#composite-logic-os) — Live Reference Architecture & Chaos Lab**
 A live multi-repo serverless platform demonstrating Day 2 operational guardrails in production: Hexagonal TypeScript architecture, ARM64 Lambdas, zero-Scan single-table DynamoDB, CloudFront OAC media delivery, Cloudflare Edge SSO, and an interactive Chaos Lab.
@@ -55,4 +55,4 @@ When not writing code or out in the field with a camera, I'm spending time with 
 
 ---
 
-[LinkedIn](https://www.linkedin.com/in/josh-karr/) · [Composite Logic](https://www.compositelogic.com) · [MeterHold™](https://www.compositelogic.com/meterhold) · [Fine-Art Prints](https://fineart.compositelogic.com)
+[LinkedIn](https://www.linkedin.com/in/josh-karr/) · [Composite Logic](https://www.compositelogic.com) · [MeterHold™](https://www.compositelogic.com/meterhold) · [Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint)
