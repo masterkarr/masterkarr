@@ -1,31 +1,48 @@
-![Bryce Canyon National Park, Utah — Original Field Capture](assets/profile_header.png)
+<div align="center">
+
 # Joshua Karr
 
-**Senior Staff Software Engineer | Cloud Architect | Founder, Composite Logic**
+**Founder & Principal Software Architect — [Composite Logic LLC](https://www.compositelogic.com)** · Sandy, Utah
 
-I am a Senior Staff Software Engineer at **Cox Automotive**, driving backend API architecture within the DMS+ platform, and the founder of **[Composite Logic LLC](https://www.compositelogic.com)**. My career combines deep distributed-systems engineering with **years of operational management experience**—operating at the intersection of code, unit economics, and commerce.
+[![Lines of Code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/masterkarr/masterkarr/main/output/loc-badge.json&style=flat-square)](https://github.com/masterkarr/masterkarr)
+[![npm](https://img.shields.io/npm/v/meterhold?style=flat-square&label=MeterHold%20npm&color=0ea5e9)](https://www.npmjs.com/package/meterhold)
+[![PyPI](https://img.shields.io/pypi/v/meterhold?style=flat-square&label=MeterHold%20PyPI&color=0ea5e9)](https://pypi.org/project/meterhold/)
+[![Terraform Registry](https://img.shields.io/badge/Terraform-meterhold%2Fmeterhold%2Faws-7B42BC?style=flat-square&logo=terraform&logoColor=white)](https://registry.terraform.io/modules/meterhold/meterhold/aws/latest)
+[![AWS Idle Spend](https://img.shields.io/badge/AWS%20Idle%20Spend-%3C%241%2Fmo-22c55e?style=flat-square)](https://www.compositelogic.com/case-studies/finops-zero-dollar-control-plane)
 
-### Professional Focus
+**[compositelogic.com](https://www.compositelogic.com)** · **[MeterHold™](https://github.com/meterhold/meterhold)** · **[Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint)** · **[AWS Modernization](https://www.compositelogic.com/services/aws-modernization)** · **[LinkedIn](https://www.linkedin.com/in/josh-karr/)**
 
-I prioritize **predictability, FinOps discipline, and architectural leverage** over accidental complexity.
+</div>
 
-* **Distributed Systems & FinOps:** Event-driven AWS architectures (EventBridge, Lambda, DynamoDB, SQS, CloudFront OAC) engineered for deterministic invariants and `<$1/mo` idle cost.
-* **AI Cost & Margin Guardrails:** In-VPC pre-execution credit holds, model tier-down, and deterministic loop circuit breakers for B2B AI products ([MeterHold™](https://github.com/meterhold/meterhold)).
-* **Engineering Leadership & IaC Rigor:** Mentoring engineers, aligning technical strategy with business ROI, and enforcing strict Infrastructure as Code (Terraform, AWS CDK) with zero console drift.
+---
 
-### Flagship Projects & Ventures
+### Engineering Philosophy — The Hybrid Advantage
 
-**[MeterHold™](https://github.com/meterhold/meterhold) — In-VPC B2B AI Gross-Margin & Credit-Hold Engine (MIT)**
-Pre-execution integer micro-USD credit holds, automatic flagship-to-fast model tier-down, paid-tool deduplication, and 3-turn loop circuit breakers on AWS DynamoDB (`19.0 ms` p50, zero prompt or API-key custody). Try offline in 60s via `npx meterhold@latest replay --sample`.
-[GitHub Org](https://github.com/meterhold) · [Core Engine](https://github.com/meterhold/meterhold) · [Terraform Registry](https://registry.terraform.io/modules/meterhold/meterhold/aws/latest) · [Interactive Lab](https://www.compositelogic.com/meterhold)
+I spent **8 years in Operations Management** leading field teams and logistics before transitioning into production systems engineering. That dual background shapes how I architect software: technical bottlenecks are almost always **unit-economics, idempotency, and operational-boundary problems** in disguise.
 
-**[Composite Logic LLC](https://www.compositelogic.com) — Principal Architecture Studio (Sandy, UT)**
-Independent B2B software architecture studio building resilient serverless AWS & Cloudflare platforms, deterministic AI margin/shadow-mode guardrails, and Principal-led cloud modernizations—engineered for `<$1/mo` idle fixed spend.
-[GitHub Org](https://github.com/composite-logic) · [compositelogic.com](https://www.compositelogic.com) · [Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint) · [AWS Modernization](https://www.compositelogic.com/services/aws-modernization) · [System Blueprints](https://www.compositelogic.com/architecture)
+* **Distributed Systems & FinOps:** Event-driven AWS architectures (ARM64 Lambda, single-table zero-Scan DynamoDB, EventBridge, SQS, Step Functions, Confluent Kafka, CloudFront OAC) engineered for verifiable Day 2 invariants and `<$1/mo` idle fixed spend.
+* **Deterministic AI Guardrails:** Pre-execution in-VPC credit holds (`MeterHold™`), zero-risk Shadow-Mode diff verification against legacy SQL/ERP backends, and safe-action bridges with zero prompt or API-key custody.
+* **Enterprise Backend & IaC Rigor:** Multi-service production delivery across **TypeScript, Python, C#/.NET, SQL Server, Terraform, and AWS CDK**—enforcing strict Hexagonal Architecture, automated rollback playbooks, and zero ClickOps drift.
 
-**[Composite Logic OS](https://www.compositelogic.com/#composite-logic-os) — Live Reference Architecture & Chaos Lab**
-A live multi-repo serverless platform demonstrating Day 2 operational guardrails in production: Hexagonal TypeScript architecture, ARM64 Lambdas, zero-Scan single-table DynamoDB, CloudFront OAC media delivery, Cloudflare Edge SSO, and an interactive Chaos Lab.
-[Launch Chaos Lab](https://www.compositelogic.com/#composite-logic-os) · [Engineering Notes](https://www.compositelogic.com/blog) · [Labs](https://www.compositelogic.com/labs)
+---
+
+### Shipped Systems & Public Code
+
+| Project / Surface | Focus | Highlights & Links |
+| :--- | :--- | :--- |
+| **[`meterhold/meterhold`](https://github.com/meterhold/meterhold)** (`v0.6.0` · MIT) | In-VPC B2B AI Gross-Margin & Credit-Hold Engine | `19.0 ms` p50 pre-auth (`us-east-1`), `$0.00` observed burst overshoot, zero-risk **Shadow Mode**, `RunTranche` sub-leasing, TypeScript + zero-dep Python SDKs, AWS CDK v2 · [`npm`](https://www.npmjs.com/package/meterhold) · [`PyPI`](https://pypi.org/project/meterhold/) · [Live Margin Lab](https://www.compositelogic.com/meterhold) |
+| **[`meterhold/terraform-aws-meterhold`](https://github.com/meterhold/terraform-aws-meterhold)** (`~> 0.6`) | Official AWS Terraform Module | Single-apply ARM64 Lambda + DynamoDB + `AWS_IAM` default + Shadow Mode + optional Ledger Stream & alarms · [Terraform Registry ↗](https://registry.terraform.io/modules/meterhold/meterhold/aws/latest) |
+| **[`masterkarr/mid-world-logistics`](https://github.com/masterkarr/mid-world-logistics)** | Event-Driven AWS CDK & Hexagonal Reference Repo | Eventual consistency, idempotent handlers, strict Ports & Adapters, and FinOps throttling guardrails |
+| **[Composite Logic LLC](https://www.compositelogic.com)** | Principal Architecture Studio & Venture Lab | [Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint) · [AWS Modernization](https://www.compositelogic.com/services/aws-modernization) · [Fractional Principal Architecture](https://www.compositelogic.com/services/fractional-principal-architecture) · [GitHub Org](https://github.com/composite-logic) |
+| **[Composite Logic OS & Benchmarks](https://www.compositelogic.com/#composite-logic-os)** | Live Chaos Lab & Internal Benchmark Receipts | Browser-runnable 268M px Sharp guard, duplicate-webhook idempotency, EventBridge circuit breaker · [MeterHold `us-east-1` Benchmark](https://www.compositelogic.com/case-studies/meterhold-us-east-1-benchmark) · [Sub-`$1/mo` FinOps Control Plane](https://www.compositelogic.com/case-studies/finops-zero-dollar-control-plane) |
+
+#### Verify in 60 Seconds (Zero AWS Credentials · Zero Network Egress)
+
+```bash
+npx meterhold@latest replay --sample --html ./margin-autopsy.html
+```
+
+---
 
 ### Codebase Footprint
 
@@ -45,14 +62,16 @@ Automated weekly `cloc` scan across **11** public & private repositories · Last
 | **Total** | **100%** | **256,380** |
 <!-- CODE STATS END -->
 
-> **Repository scope:** The automated weekly scan above aggregates all active public & private repositories across my personal account and the **Composite Logic** and **MeterHold™** organizations (including production platforms, SDKs, Terraform modules, and R&D sandboxes).
+> **Repository scope:** The automated weekly scan above aggregates all active public & private repositories across my personal account and the **Composite Logic** and **MeterHold™** organizations (including production platforms, SDKs, Terraform modules, and commercial engines).
+
+---
 
 ### Personal
 
-Based in **Sandy, Utah**, I balance my technical work with [archival landscape photography](https://fineart.compositelogic.com). The patience required to capture the right desert light mirrors the discipline needed to lead teams and build enduring software.
+Based in **Sandy, Utah**, I balance systems engineering with [archival landscape photography](https://fineart.compositelogic.com). The patience required to wait for the right desert light mirrors the discipline needed to lead teams and build enduring software.
 
 When not writing code or out in the field with a camera, I'm spending time with my family or dissecting the works of Stephen King.
 
 ---
 
-[LinkedIn](https://www.linkedin.com/in/josh-karr/) · [Composite Logic](https://www.compositelogic.com) · [MeterHold™](https://www.compositelogic.com/meterhold) · [Production AI Unlock Sprint](https://www.compositelogic.com/services/production-ai-unlock-sprint)
+[LinkedIn](https://www.linkedin.com/in/josh-karr/) · [Composite Logic](https://www.compositelogic.com) · [MeterHold™](https://www.compositelogic.com/meterhold) · [Engineering Notes](https://www.compositelogic.com/blog) · [System Blueprints](https://www.compositelogic.com/architecture)
