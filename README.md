@@ -49,17 +49,18 @@ npx meterhold@latest replay --sample --html ./margin-autopsy.html
 <!-- CODE STATS START -->
 ![Lines of Code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/masterkarr/masterkarr/main/output/loc-badge.json&style=flat-square)
 
-Automated weekly `cloc` scan across **11** public & private repositories · Last updated `2026-12-27`
+Automated weekly `cloc` scan across **15** public & private repositories · Last updated `2026-12-29`
 
 | Language | Share | Lines of Code |
 | :--- | :--- | ---: |
-| TypeScript | `███████████░` 91.8% | 235,435 |
-| Python | `█░░░░░░░░░░░` 5.4% | 13,756 |
-| Terraform (HCL) | `█░░░░░░░░░░░` 1.4% | 3,468 |
-| JavaScript | `█░░░░░░░░░░░` 0.9% | 2,435 |
-| CSS | `█░░░░░░░░░░░` 0.5% | 1,267 |
+| TypeScript | `███████████░` 92.2% | 300,985 |
+| Python | `█░░░░░░░░░░░` 4.7% | 15,460 |
+| Terraform (HCL) | `█░░░░░░░░░░░` 1.4% | 4,534 |
+| JavaScript | `█░░░░░░░░░░░` 1.3% | 4,152 |
+| CSS | `█░░░░░░░░░░░` 0.4% | 1,311 |
+| PowerShell | `█░░░░░░░░░░░` 0.0% | 65 |
 | HTML | `█░░░░░░░░░░░` 0.0% | 19 |
-| **Total** | **100%** | **256,380** |
+| **Total** | **100%** | **326,526** |
 <!-- CODE STATS END -->
 
 > **Repository scope:** The automated weekly scan above aggregates all active public & private repositories across my personal account and the **Composite Logic** and **MeterHold™** organizations (including production platforms, SDKs, Terraform modules, and commercial engines).
